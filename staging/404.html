@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Smartboard</title>
+    <script>
+      // GitHub Pages SPA fallback, same pattern as the other apps:
+      // fold the unknown path into the query and let the app
+      // restore it. The hash (magic link) is preserved.
+      (function () {
+        var base = window.location.pathname.indexOf("/smartboard/staging/") === 0
+          ? "/smartboard/staging/"
+          : "/smartboard/";
+        var rest = window.location.pathname.slice(base.length);
+        window.location.replace(
+          base + "?/" + rest.replace(/&/g, "~and~") +
+          window.location.hash
+        );
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>
