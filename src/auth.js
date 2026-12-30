@@ -1,4 +1,4 @@
-// Sign-in client for /smartboard/.
+// Sign-in client for /faceboard-widget/.
 //
 // Same shape as /presence/: Google sign-in is exchanged for a
 // 30-day owner session, a magic link (#share=...) works without a
