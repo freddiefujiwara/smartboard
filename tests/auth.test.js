@@ -23,10 +23,10 @@ describe("share token parsing", () => {
   });
 
   it("builds share URLs", () => {
-    expect(buildShareUrl("https://example.com/smartboard/", "a b"))
-      .toBe("https://example.com/smartboard/#share=a%20b");
-    expect(buildShareUrl("https://example.com/smartboard/", ""))
-      .toBe("https://example.com/smartboard/");
+    expect(buildShareUrl("https://example.com/faceboard-widget/", "a b"))
+      .toBe("https://example.com/faceboard-widget/#share=a%20b");
+    expect(buildShareUrl("https://example.com/faceboard-widget/", ""))
+      .toBe("https://example.com/faceboard-widget/");
   });
 });
 
