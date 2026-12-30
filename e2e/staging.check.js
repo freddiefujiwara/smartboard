@@ -12,11 +12,11 @@ test("staging shows the login gate and no board data when signed out", async ({ 
     if (url.origin !== appOrigin) apiCalls.push(url.href);
     return url.origin === appOrigin ? route.continue() : route.abort();
   });
-  const resp = await page.goto("/faceboard-widget/staging/", { waitUntil: "domcontentloaded" });
+  const resp = await page.goto("/smartboard/staging/", { waitUntil: "domcontentloaded" });
   expect(resp.status()).toBe(200);
   await expect(page.getByText("ステージング環境です")).toBeVisible();
   await expect(page.getByText("Googleログインが必要です")).toBeVisible();
-  await expect(page.getByLabel("Faceboard Widget")).toHaveCount(0);
+  await expect(page.getByLabel("Smartboard")).toHaveCount(0);
   // The GAS is never called before sign-in (the Google script is
   // the only cross-origin request allowed to be attempted).
   expect(apiCalls.filter((u) => u.includes("script.google.com"))).toEqual([]);
@@ -51,8 +51,8 @@ test("a synthetic magic link renders the board with dummy data", async ({ page, 
     }
     return route.abort();
   });
-  await page.goto("/faceboard-widget/staging/#share=synthetic-share", { waitUntil: "domcontentloaded" });
-  await expect(page.getByLabel("Faceboard Widget")).toBeVisible();
+  await page.goto("/smartboard/staging/#share=synthetic-share", { waitUntil: "domcontentloaded" });
+  await expect(page.getByLabel("Smartboard")).toBeVisible();
   await expect(page.getByText("フォロワー数")).toBeVisible();
   await expect(page.getByText("+5")).toBeVisible();
   await expect(page.getByText("6:01")).toBeVisible();

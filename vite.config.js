@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  base: "/faceboard-widget/",
+  base: "/smartboard/",
   test: {
     include: ["tests/**/*.test.js"],
     coverage: {

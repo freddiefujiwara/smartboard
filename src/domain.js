@@ -1,4 +1,4 @@
-// Pure display logic for /faceboard-widget/.
+// Pure display logic for /smartboard/.
 //
 // The board is the StatusBoard widget (Scriptable) reproduced on
 // the web: same data (statusboard-gas aggregate), same labels,
