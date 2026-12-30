@@ -249,7 +249,7 @@ function renderGate() {
     gate.append(el("p", "", "新しいマジックリンクを発行するか、Googleでログインしてください。"));
   } else {
     gate.append(el("h1", "", "Googleログインが必要です"));
-    gate.append(el("p", "", "Faceboard Widgetは本人専用です。"));
+    gate.append(el("p", "", "Smartboardは本人専用です。"));
   }
   if (state.loginError) gate.append(el("p", "error", state.loginError));
   if (!GOOGLE_CLIENT_ID) {
@@ -266,7 +266,7 @@ function renderGate() {
 function renderBoard() {
   const model = boardModel(state.data, new Date());
   const board = el("section", "board");
-  board.setAttribute("aria-label", "Faceboard Widget");
+  board.setAttribute("aria-label", "Smartboard");
 
   const left = el("div", "left");
   const topRow = link("top-row", LINKS.weather, "天気");

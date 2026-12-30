@@ -1,7 +1,7 @@
-# faceboard-widget
+# smartboard
 
 StatusBoardウィジェット（Scriptable）のWeb版です。
-`https://freddiefujiwara.com/faceboard-widget/` で、ウィジェットそっくり
+`https://freddiefujiwara.com/smartboard/` で、ウィジェットそっくり
 そのままの見た目をPCでも見られます。データは既存の
 [statusboard-gas](https://github.com/freddiefujiwara/statusboard-gas)
 集約APIをそのまま使います（新しい並行定義は作りません）。
@@ -29,8 +29,8 @@ ChatGPT、Claude duet）。自動更新は5分ごとです。
 npm install
 npm run dev           # ローカル開発サーバー
 npm test              # Vitest（domain / auth はカバレッジ100%必須）
-npm run build         # 本番ビルド（base /faceboard-widget/）
-npm run build:staging # ステージングビルド（base /faceboard-widget/staging/）
+npm run build         # 本番ビルド（base /smartboard/）
+npm run build:staging # ステージングビルド（base /smartboard/staging/）
 ```
 
 環境変数（ビルド時）:
@@ -45,7 +45,7 @@ npm run build:staging # ステージングビルド（base /faceboard-widget/sta
 GitHub Pages（`gh-pages` ブランチ）へデプロイします。
 
 - `main` への push：テストと本番＋ステージングのビルドを行い
-  Pages へデプロイします（ステージングは `/faceboard-widget/staging/`）。
+  Pages へデプロイします（ステージングは `/smartboard/staging/`）。
 - Pull Request：ステージングをデプロイし、Playwright で
   ログインゲートと合成マジックリンクの表示を確認します。
 
