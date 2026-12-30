@@ -69,6 +69,10 @@ GitHub Pages（`gh-pages` ブランチ）へデプロイします。
 - スクリプトプロパティ `AVAILABLE_GMAILS` と
   `GOOGLE_OAUTH_CLIENT_ID` が本番・ステージングに設定されている
   こと（セッションは `SMARTBOARD_*_SESSIONS` に自動保存）。
+- データのソース（`<SECTION>_GAS_URL` / `<SECTION>_GAS_TOKEN`）も
+  本番・ステージングの両方に設定されていること。ステージング側が
+  未設定だと集約APIは `ok:true` のまま全セクション `null` を返し、
+  ボードは全項目「—」になります（画面下にその旨を表示します）。
 - API契約は statusboard-gas の README「/smartboard のログイン」
   を参照。
 

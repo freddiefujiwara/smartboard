@@ -4,11 +4,13 @@ import {
   LINKS,
   boardModel,
   dateLabel,
+  emptyBoardMessage,
   eventLines,
   formatSignedCount,
   formatSignedPercent,
   formatSleep,
   formatSteps,
+  hasBoardData,
   headerParts,
   isNum,
   isValidPayload,
@@ -202,5 +204,27 @@ describe("boardModel", () => {
     expect(isValidPayload({ ok: false })).toBe(false);
     expect(isValidPayload([])).toBe(false);
     expect(isValidPayload(null)).toBe(false);
+  });
+
+  it("treats an all-null payload as a load failure, not a board", () => {
+    const allNull = {
+      ok: true,
+      weather: null,
+      events: null,
+      health: null,
+      asset: null,
+      reader: null,
+      social: null,
+    };
+    expect(hasBoardData(allNull)).toBe(false);
+    expect(hasBoardData(null)).toBe(false);
+    expect(hasBoardData({ weather: { icon: "☀️" } })).toBe(true);
+    // A valid empty events section is data, not a failure.
+    expect(hasBoardData({ events: { upcoming: [] } })).toBe(true);
+    expect(emptyBoardMessage(allNull)).toContain("全項目が空");
+    expect(emptyBoardMessage({ ...allNull, fetchError: "quota" }))
+      .toContain("集約APIの取得エラー");
+    expect(emptyBoardMessage({ weather: { icon: "☀️" } })).toBe("");
+    expect(emptyBoardMessage(null)).toContain("全項目が空");
   });
 });

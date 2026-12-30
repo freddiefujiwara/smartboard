@@ -1,6 +1,13 @@
 import "./style.css";
 import { prepareBoard, renderBoard as paintBoard } from "board-json";
-import { APP_LINKS, LINKS, boardModel, isValidPayload } from "./domain.js";
+import {
+  APP_LINKS,
+  LINKS,
+  boardModel,
+  emptyBoardMessage,
+  hasBoardData,
+  isValidPayload,
+} from "./domain.js";
 import {
   BOARD_HEIGHT,
   BOARD_JSON_STYLE,
@@ -128,13 +135,23 @@ async function loadBoard() {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const payload = await response.json();
     if (!isValidPayload(payload)) throw new Error("invalid payload");
-    state.data = payload;
-    state.loadError = "";
+    const emptyMessage = emptyBoardMessage(payload);
+    if (emptyMessage) {
+      // A valid payload with every section null (unconfigured
+      // staging sources, a fetchAll-level failure, ...) is a load
+      // failure, not a board full of "—". Keep the last good board
+      // when there is one, and say why it is not updating.
+      state.loadError = emptyMessage;
+      if (!hasBoardData(state.data)) state.data = payload;
+    } else {
+      state.data = payload;
+      state.loadError = "";
+    }
     state.lastLoadedAt = Date.now();
   } catch (err) {
-    // Keep the last good board on screen; only a first-load failure
-    // shows the error inside the board's world.
-    if (!state.data) state.loadError = "データを読み込めませんでした。";
+    // Keep the last good board on screen, with the failure shown
+    // under it so a stale board is never silent.
+    state.loadError = "データを読み込めませんでした。";
   }
   render();
 }
@@ -315,7 +332,7 @@ function renderBoard() {
   const model = boardModel(state.data, new Date());
   if (USE_BOARD_JSON) {
     const nodes = [renderCanvasBoard(model)];
-    if (state.loadError && !state.data) {
+    if (state.loadError) {
       nodes.push(el("p", "owner-tools", state.loadError));
     }
     if (state.mode === "owner") {
@@ -418,7 +435,7 @@ function renderBoard() {
   board.append(right);
 
   const nodes = [board];
-  if (state.loadError && !state.data) {
+  if (state.loadError) {
     nodes.push(el("p", "owner-tools", state.loadError));
   }
   if (state.mode === "owner") {

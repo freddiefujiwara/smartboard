@@ -185,6 +185,31 @@ export function isValidPayload(payload) {
   );
 }
 
+// Sections the board actually draws. The aggregate returns null
+// for a section whose source is unconfigured or failed, so a
+// payload can be valid (ok:true) yet carry no board data at all
+// (e.g. a staging GAS without its <SECTION>_GAS_URL properties).
+// That must not render as a silent all-"—" board.
+export const BOARD_SECTIONS = [
+  "weather",
+  "events",
+  "health",
+  "asset",
+  "reader",
+  "social",
+];
+
+export function hasBoardData(payload) {
+  return BOARD_SECTIONS.some((name) => section(payload, name) !== null);
+}
+
+export function emptyBoardMessage(payload) {
+  if (hasBoardData(payload)) return "";
+  return payload && typeof payload.fetchError === "string" && payload.fetchError
+    ? "データを取得できませんでした（集約APIの取得エラー）。"
+    : "データを取得できませんでした（全項目が空です）。";
+}
+
 // Everything the board draws, derived in one place so the DOM
 // layer stays a thin shell and this stays fully testable.
 export function boardModel(data, now) {
