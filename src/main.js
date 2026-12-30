@@ -60,6 +60,7 @@ const state = {
   exchanging: false,
   statusboardToken: "",
   data: null,
+  loading: false,
   loadError: "",
   issuedShareUrl: "",
   toolsBusy: false,
@@ -107,6 +108,7 @@ function handleAuthFailure() {
   state.shareExpired = next.shareExpired;
   state.statusboardToken = "";
   state.data = null;
+  state.loading = false;
   render();
 }
 
@@ -119,6 +121,8 @@ async function loadBoard() {
     render();
     return;
   }
+  state.loading = true;
+  if (!state.data) render();
   try {
     if (!state.statusboardToken) {
       const delivered = await fetchAction("smartboard_token", authParams());
@@ -153,6 +157,7 @@ async function loadBoard() {
     // under it so a stale board is never silent.
     state.loadError = "データを読み込めませんでした。";
   }
+  state.loading = false;
   render();
 }
 
@@ -475,6 +480,14 @@ function renderOwnerTools() {
 function render() {
   if (state.mode === "none") {
     renderGate();
+  } else if (state.loading && !state.data && !state.loadError) {
+    // Before the first load lands (auth exchange included) the
+    // board would be all "—", which reads as broken data. Show
+    // that it is loading instead; an expired magic link then
+    // lands on the gate without flashing an empty board.
+    const gate = el("section", "gate");
+    gate.append(el("p", "", "読み込み中です…"));
+    app.replaceChildren(gate);
   } else {
     renderBoard();
   }

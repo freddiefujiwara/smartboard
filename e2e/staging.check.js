@@ -22,6 +22,29 @@ test("staging shows the login gate and no board data when signed out", async ({ 
   expect(apiCalls.filter((u) => u.includes("script.google.com"))).toEqual([]);
 });
 
+test("before the first load lands it shows loading, not an all-dash board", async ({ page, baseURL }) => {
+  const appOrigin = new URL(baseURL).origin;
+  await page.route("**/*", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === appOrigin) return route.continue();
+    if (url.hostname === "script.google.com") {
+      // Hold the auth exchange open so the loading state is visible.
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ status: 401, error: "unauthorized" }),
+      });
+    }
+    return route.abort();
+  });
+  await page.goto("/smartboard/staging/#share=synthetic-share", { waitUntil: "domcontentloaded" });
+  await expect(page.getByText("読み込み中です…")).toBeVisible();
+  await expect(page.getByLabel("Smartboard")).toHaveCount(0);
+  // The unrecognized link then lands on the expired-link gate.
+  await expect(page.getByText("リンクの有効期限が切れています")).toBeVisible();
+});
+
 test("a synthetic magic link renders the board with dummy data", async ({ page, baseURL }) => {
   const appOrigin = new URL(baseURL).origin;
   const calls = [];
@@ -60,4 +83,35 @@ test("a synthetic magic link renders the board with dummy data", async ({ page, 
   // the hash is gone from the address bar.
   expect(calls.some((u) => u.includes("action=smartboard_token"))).toBe(true);
   expect(page.url()).not.toContain("synthetic-share");
+});
+
+test("an all-null aggregate payload says so instead of a silent all-dash board", async ({ page, baseURL }) => {
+  const appOrigin = new URL(baseURL).origin;
+  await page.route("**/*", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === appOrigin) return route.continue();
+    if (url.hostname === "script.google.com") {
+      const action = url.searchParams.get("action");
+      const body = action === "smartboard_token"
+        ? { statusboard_token: "synthetic-token" }
+        : {
+            ok: true,
+            generatedAt: "2030-01-02T03:04:05+09:00",
+            weather: null,
+            events: null,
+            health: null,
+            asset: null,
+            reader: null,
+            social: null,
+          };
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(body),
+      });
+    }
+    return route.abort();
+  });
+  await page.goto("/smartboard/staging/?renderer=board-json#share=synthetic-share", { waitUntil: "domcontentloaded" });
+  await expect(page.getByText("データを取得できませんでした（全項目が空です）。")).toBeVisible();
 });
