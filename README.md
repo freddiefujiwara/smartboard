@@ -23,6 +23,14 @@ StatusBoardウィジェット（Scriptable）のWeb版です。
 Instagram、Threads、`/asset`、`/social`、`/health`、Gemini、
 ChatGPT、Claude duet）。自動更新は5分ごとです。
 
+## board-json描画（試作）
+
+`?renderer=board-json` を付けると、同じモデル（`src/domain.js`
+の `boardModel`）を Board JSON v1（1200×675）に変換して
+Canvasで描画し、リンクは透明なオーバーレイで重ねます。
+ログインとトークン配信は現行DOMのままです。既定は現行の
+DOM描画で、比率は2:1から16:9に変わります。
+
 ## 開発
 
 ```bash

@@ -171,6 +171,23 @@ a { color: inherit; text-decoration: none; }
   line-height: 1;
 }
 
+/* Board JSON prototype (?renderer=board-json): 16:9 canvas with
+   transparent link overlays positioned in board coordinates. */
+.board-canvas-wrap {
+  position: relative;
+  width: min(96vw, 1024px);
+  aspect-ratio: 16 / 9;
+}
+.board-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.board-link { position: absolute; border-radius: 24px; }
+.board-link:focus-visible { outline: 2px solid #7fd4ff; outline-offset: 2px; }
+
 /* Login gate: same board, same world — a centred card in the
    widget's colours instead of a different-looking page. */
 .gate {

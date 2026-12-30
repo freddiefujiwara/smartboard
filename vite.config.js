@@ -7,7 +7,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text"],
-      include: ["src/domain.js", "src/auth.js"],
+      include: ["src/domain.js", "src/auth.js", "src/board-json.js"],
       all: true,
       thresholds: {
         lines: 100,

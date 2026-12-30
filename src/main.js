@@ -1,5 +1,12 @@
 import "./style.css";
+import { prepareBoard, renderBoard as paintBoard } from "board-json";
 import { APP_LINKS, LINKS, boardModel, isValidPayload } from "./domain.js";
+import {
+  BOARD_HEIGHT,
+  BOARD_JSON_STYLE,
+  BOARD_WIDTH,
+  boardJsonFromModel,
+} from "./board-json.js";
 import {
   authErrorOf,
   authFailureState,
@@ -31,6 +38,13 @@ const SHARE_KEY = key("smartboard-share-token");
 const REFRESH_MS = 5 * 60 * 1000;
 
 const app = document.getElementById("app");
+
+// Prototype switch: ?renderer=board-json draws the same model as a
+// Board JSON v1 canvas with transparent link overlays. The DOM
+// board stays the default; login/token delivery are unchanged.
+const USE_BOARD_JSON =
+  new URLSearchParams(window.location.search).get("renderer") === "board-json";
+let boardResizeObserver = null;
 
 const state = {
   mode: "none", // "none" | "owner" | "share"
@@ -263,8 +277,53 @@ function renderGate() {
   app.replaceChildren(gate);
 }
 
+function renderCanvasBoard(model) {
+  const { board, links } = boardJsonFromModel(model);
+  const wrap = el("section", "board-canvas-wrap");
+  wrap.setAttribute("aria-label", "Smartboard");
+  const canvas = el("canvas", "board-canvas");
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", "Smartboard（board-json描画）");
+  wrap.append(canvas);
+  for (const item of links) {
+    const anchor = link("board-link", item.href, item.label);
+    anchor.style.left = `${(item.x / BOARD_WIDTH) * 100}%`;
+    anchor.style.top = `${(item.y / BOARD_HEIGHT) * 100}%`;
+    anchor.style.width = `${(item.w / BOARD_WIDTH) * 100}%`;
+    anchor.style.height = `${(item.h / BOARD_HEIGHT) * 100}%`;
+    wrap.append(anchor);
+  }
+  prepareBoard(board).then((scene) => {
+    if (boardResizeObserver) boardResizeObserver.disconnect();
+    const paint = () => {
+      if (!canvas.isConnected) return;
+      paintBoard(canvas, scene, {
+        width: wrap.clientWidth,
+        height: wrap.clientHeight,
+        pixelRatio: window.devicePixelRatio || 1,
+        style: BOARD_JSON_STYLE,
+      });
+    };
+    boardResizeObserver = new ResizeObserver(paint);
+    boardResizeObserver.observe(wrap);
+    paint();
+  });
+  return wrap;
+}
+
 function renderBoard() {
   const model = boardModel(state.data, new Date());
+  if (USE_BOARD_JSON) {
+    const nodes = [renderCanvasBoard(model)];
+    if (state.loadError && !state.data) {
+      nodes.push(el("p", "owner-tools", state.loadError));
+    }
+    if (state.mode === "owner") {
+      nodes.push(renderOwnerTools());
+    }
+    app.replaceChildren(...nodes);
+    return;
+  }
   const board = el("section", "board");
   board.setAttribute("aria-label", "Smartboard");
 
